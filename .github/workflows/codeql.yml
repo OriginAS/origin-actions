@@ -62,6 +62,12 @@ permissions:
 
 jobs:
   analyze:
+    # Skip pull requests opened by Dependabot. They only change dependency
+    # versions, not our source, so a scan there costs minutes and finds
+    # nothing new. Scans on the default branch, the schedule and manual runs
+    # are unaffected, and a person pushing to a Dependabot branch still gets a
+    # scan. A job skipped by `if` counts as passing for required status checks.
+    if: github.event_name != 'pull_request' || github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     # Read by ~/.m2/settings.xml (${env.*}) in every Maven call, including
     # autobuild, so the token values never end up in a command line.
